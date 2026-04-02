@@ -9,5 +9,5 @@ frontend/.next
 backend/generated
 backend/prisma/dev.db
 *.log
+*.tsbuildinfo
 .DS_Store
-
