@@ -1,4 +1,5 @@
 import { DashboardShell } from "../../../components/dashboard-shell";
+import { VendorBoothForm } from "../../../components/vendor/vendor-booth-form";
 
 const links = [
   { href: "/vendor/dashboard", label: "Overview" },
@@ -13,18 +14,7 @@ const links = [
 export default function VendorBoothsPage() {
   return (
     <DashboardShell title="Exhibition Booths" subtitle="Customize booth visuals, media, featured products, and booking flows." links={links}>
-      <div className="glass rounded-[2rem] border border-white/70 p-8 shadow-panel">
-        <div className="grid gap-4">
-          <input className="rounded-2xl border border-slate-200 bg-white px-4 py-3" placeholder="Booth Title" />
-          <textarea className="min-h-28 rounded-2xl border border-slate-200 bg-white px-4 py-3" placeholder="Summary" />
-          <div className="grid gap-4 md:grid-cols-2">
-            <input className="rounded-2xl border border-slate-200 bg-white px-4 py-3" placeholder="Banner URL" />
-            <input className="rounded-2xl border border-slate-200 bg-white px-4 py-3" placeholder="Intro Video URL" />
-          </div>
-          <button className="rounded-full bg-pine px-6 py-3 text-sm font-semibold text-white">Create Booth</button>
-        </div>
-      </div>
+      <VendorBoothForm />
     </DashboardShell>
   );
 }
-

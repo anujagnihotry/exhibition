@@ -4,7 +4,8 @@ export const signupSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
   password: z.string().min(8),
-  mobile: z.string().min(10).optional()
+  mobile: z.string().min(10).optional(),
+  role: z.enum(["SUPER_ADMIN", "VENDOR", "VISITOR"]).optional()
 });
 
 export const loginSchema = z.object({
@@ -24,6 +25,10 @@ export const otpVerifySchema = z.object({
 export const emailVerifySchema = z.object({
   email: z.string().email(),
   code: z.string().length(6)
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().email()
 });
 
 export const resetPasswordSchema = z.object({

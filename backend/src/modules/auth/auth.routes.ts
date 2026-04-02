@@ -10,6 +10,7 @@ import { validate } from "../../middlewares/validate.js";
 import { requireAuth } from "../../middlewares/auth.js";
 import {
   emailVerifySchema,
+  forgotPasswordSchema,
   loginSchema,
   otpRequestSchema,
   otpVerifySchema,
@@ -39,7 +40,8 @@ router.post("/signup", validate(signupSchema), async (req, res) => {
       name: req.body.name,
       email: req.body.email,
       passwordHash,
-      mobile: req.body.mobile
+      mobile: req.body.mobile,
+      role: req.body.role ?? "VISITOR"
     }
   });
 
@@ -139,7 +141,7 @@ router.post("/verify-email", validate(emailVerifySchema), async (req, res) => {
   return ok(res, { email: req.body.email }, "Email verified");
 });
 
-router.post("/forgot-password", validate(emailVerifySchema), async (req, res) => {
+router.post("/forgot-password", validate(forgotPasswordSchema), async (req, res) => {
   const user = await prisma.user.findUnique({ where: { email: req.body.email } });
   if (!user) {
     return ok(res, {}, "If the account exists, a reset code has been sent");
