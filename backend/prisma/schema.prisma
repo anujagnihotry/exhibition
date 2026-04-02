@@ -1,0 +1,240 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  VENDOR
+  VISITOR
+}
+
+enum VendorStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum OtpPurpose {
+  LOGIN
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  MOBILE_VERIFICATION
+}
+
+enum SubscriptionTier {
+  FREE
+  PREMIUM
+}
+
+enum AnalyticsEventType {
+  BOOTH_VISIT
+  PRODUCT_VIEW
+  LEAD_CREATED
+  APPOINTMENT_BOOKED
+}
+
+model User {
+  id                  String         @id @default(cuid())
+  name                String
+  email               String         @unique
+  passwordHash        String?
+  mobile              String?        @unique
+  role                UserRole       @default(VISITOR)
+  avatarUrl           String?
+  isEmailVerified     Boolean        @default(false)
+  isMobileVerified    Boolean        @default(false)
+  emailVerificationAt DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  vendor              Vendor?
+  leads               Lead[]
+  refreshTokens       RefreshToken[]
+  otpCodes            OTP[]
+  messages            ChatMessage[]
+  appointments        Appointment[]  @relation("BookedBy")
+}
+
+model Vendor {
+  id                 String          @id @default(cuid())
+  userId             String          @unique
+  brandName          String
+  slug               String          @unique
+  logoUrl            String?
+  description        String
+  contactEmail       String
+  contactPhone       String
+  websiteUrl         String?
+  address            String?
+  categoryId         String?
+  status             VendorStatus    @default(PENDING)
+  approvedAt         DateTime?
+  rejectionReason    String?
+  featured           Boolean         @default(false)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  user               User            @relation(fields: [userId], references: [id])
+  category           Category?       @relation(fields: [categoryId], references: [id])
+  exhibitions        Exhibition[]
+  products           Product[]
+  leads              Lead[]
+  subscription       Subscription?
+}
+
+model Exhibition {
+  id                 String          @id @default(cuid())
+  vendorId           String
+  title              String
+  slug               String          @unique
+  summary            String
+  bannerUrl          String?
+  themeJson          Json
+  introVideoUrl      String?
+  catalogUrl         String?
+  featuredProductIds String[]
+  published          Boolean         @default(false)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  vendor             Vendor          @relation(fields: [vendorId], references: [id])
+  leads              Lead[]
+  appointments       Appointment[]
+  analytics          Analytics[]
+}
+
+model Product {
+  id                 String          @id @default(cuid())
+  vendorId           String
+  categoryId         String?
+  name               String
+  slug               String          @unique
+  description        String
+  specifications     Json
+  price              Decimal?        @db.Decimal(10, 2)
+  sku                String          @unique
+  tags               String[]
+  imageUrls          String[]
+  videoUrl           String?
+  stockStatus        String
+  ctaType            String
+  externalLink       String?
+  featured           Boolean         @default(false)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  vendor             Vendor          @relation(fields: [vendorId], references: [id])
+  category           Category?       @relation(fields: [categoryId], references: [id])
+  leads              Lead[]
+  analytics          Analytics[]
+}
+
+model Category {
+  id                 String          @id @default(cuid())
+  name               String          @unique
+  slug               String          @unique
+  description        String?
+  parentId           String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  parent             Category?       @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children           Category[]      @relation("CategoryHierarchy")
+  vendors            Vendor[]
+  products           Product[]
+}
+
+model Lead {
+  id                 String          @id @default(cuid())
+  vendorId           String
+  productId          String?
+  exhibitionId       String?
+  userId             String?
+  name               String
+  email              String
+  phone              String?
+  company            String?
+  message            String
+  status             String          @default("NEW")
+  createdAt          DateTime        @default(now())
+  vendor             Vendor          @relation(fields: [vendorId], references: [id])
+  product            Product?        @relation(fields: [productId], references: [id])
+  exhibition         Exhibition?     @relation(fields: [exhibitionId], references: [id])
+  user               User?           @relation(fields: [userId], references: [id])
+}
+
+model OTP {
+  id                 String          @id @default(cuid())
+  userId             String?
+  email              String?
+  mobile             String?
+  code               String
+  purpose            OtpPurpose
+  expiresAt          DateTime
+  consumedAt         DateTime?
+  createdAt          DateTime        @default(now())
+  user               User?           @relation(fields: [userId], references: [id])
+}
+
+model Subscription {
+  id                 String            @id @default(cuid())
+  vendorId           String            @unique
+  tier               SubscriptionTier  @default(FREE)
+  status             String            @default("ACTIVE")
+  startsAt           DateTime          @default(now())
+  endsAt             DateTime?
+  razorpayOrderId    String?
+  razorpayPaymentId  String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  vendor             Vendor            @relation(fields: [vendorId], references: [id])
+}
+
+model Analytics {
+  id                 String              @id @default(cuid())
+  vendorId           String?
+  exhibitionId       String?
+  productId          String?
+  type               AnalyticsEventType
+  metadata           Json?
+  createdAt          DateTime            @default(now())
+  exhibition         Exhibition?         @relation(fields: [exhibitionId], references: [id])
+  product            Product?            @relation(fields: [productId], references: [id])
+}
+
+model RefreshToken {
+  id                 String          @id @default(cuid())
+  userId             String
+  token              String          @unique
+  expiresAt          DateTime
+  revokedAt          DateTime?
+  createdAt          DateTime        @default(now())
+  user               User            @relation(fields: [userId], references: [id])
+}
+
+model Appointment {
+  id                 String          @id @default(cuid())
+  exhibitionId       String
+  bookedById         String
+  name               String
+  email              String
+  phone              String?
+  scheduledFor       DateTime
+  notes              String?
+  status             String          @default("SCHEDULED")
+  createdAt          DateTime        @default(now())
+  exhibition         Exhibition      @relation(fields: [exhibitionId], references: [id])
+  bookedBy           User            @relation("BookedBy", fields: [bookedById], references: [id])
+}
+
+model ChatMessage {
+  id                 String          @id @default(cuid())
+  userId             String
+  vendorId           String
+  message            String
+  createdAt          DateTime        @default(now())
+  user               User            @relation(fields: [userId], references: [id])
+}

@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f5efe4;
+  --foreground: #0f172a;
+  --panel: rgba(255, 255, 255, 0.66);
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(217, 119, 87, 0.18), transparent 34%),
+    radial-gradient(circle at top right, rgba(183, 121, 31, 0.18), transparent 30%),
+    linear-gradient(180deg, #f8f3eb 0%, #f5efe4 100%);
+  color: var(--foreground);
+  min-height: 100vh;
+}
+
+.shell {
+  @apply mx-auto max-w-7xl px-6 py-8 lg:px-10;
+}
+
+.glass {
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+}
+
